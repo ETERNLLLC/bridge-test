@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Bridge Test</title>
+    <style>
+      body { font-family: -apple-system, system-ui; padding: 16px; }
+      pre { background: #111; color: #0f0; padding: 12px; border-radius: 10px; overflow:auto; }
+      button { padding: 12px 14px; border-radius: 10px; border: 1px solid #ccc; }
+    </style>
+  </head>
+  <body>
+    <h2>Natively Bridge Test</h2>
+    <p>Checks <code>window.webkit.messageHandlers</code> immediately + after delays.</p>
+
+    <button onclick="runCheck()">Run Check Now</button>
+
+    <pre id="out">Loading...</pre>
+
+    <script>
+      const out = document.getElementById('out');
+
+      function snapshot(label) {
+        const wk = window.webkit;
+        const mh = wk?.messageHandlers;
+        const keys = mh ? Object.keys(mh) : [];
+        return {
+          label,
+          hasWindowWebkit: !!wk,
+          hasMessageHandlers: !!mh,
+          messageHandlersKeys: keys,
+          userAgent: navigator.userAgent
+        };
+      }
+
+      function render(obj) {
+        out.textContent = JSON.stringify(obj, null, 2);
+        console.log("BRIDGE_TEST", obj);
+      }
+
+      function runCheck() {
+        render(snapshot("manual_click"));
+      }
+
+      render(snapshot("immediate"));
+      setTimeout(() => render(snapshot("after_500ms")), 500);
+      setTimeout(() => render(snapshot("after_1500ms")), 1500);
+      setTimeout(() => render(snapshot("after_3000ms")), 3000);
+
+      document.addEventListener("visibilitychange", () => render(snapshot("visibilitychange")));
+      window.addEventListener("focus", () => render(snapshot("focus")));
+      window.addEventListener("pageshow", () => render(snapshot("pageshow")));
+    </script>
+  </body>
+</html>
